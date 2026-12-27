@@ -367,6 +367,46 @@ textarea.notes::placeholder{color:#C4A9B2}
 .shake{animation:shk .4s}
 @keyframes shk{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(5px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
 
+
+/* ===== التتبع اليومي الموسّع ===== */
+.log-card{background:#fff;border-radius:var(--r-md);border:1px solid #FBEEF1;box-shadow:var(--shadow-sm);margin-top:12px;padding:13px 14px}
+.log-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.log-ico{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.log-ico svg{width:15px;height:15px}
+.log-title{flex:1;min-width:0}
+.log-title b{display:block;font-size:13.5px;font-weight:700;line-height:1.5}
+.log-title span{display:block;font-size:11px;color:var(--mauve);line-height:1.6}
+.chipwrap{display:flex;flex-wrap:wrap;gap:7px}
+.opt{padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;background:var(--weak,#FBEFF3);color:var(--ink,#4A313D);border:1.5px solid transparent;line-height:1.4;transition:all .15s var(--ease);display:inline-flex;align-items:center;gap:6px}
+.opt.on{background:var(--strong,#F9CFDB);border-color:var(--line,#EFB3C5);box-shadow:0 3px 10px rgba(196,143,158,.18), inset 0 0 0 1px var(--line,#EFB3C5);font-weight:700}
+.opt:active{transform:scale(.97)}
+.reveal-btn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#B8516C;background:#FBE7EC;border-radius:999px;padding:6px 11px;flex:none}
+.reveal-btn svg{width:13px;height:13px}
+.hidden-note{font-size:11.5px;color:var(--mauve);background:#FCF7F9;border:1px dashed #EFD9E1;border-radius:12px;padding:10px 12px;line-height:1.8}
+.water-row{display:flex;align-items:center;gap:8px}
+.water-val{flex:1;display:flex;align-items:baseline;gap:5px}
+.water-val b{font-size:24px;font-weight:700;color:#C4556F;line-height:1.2}
+.water-val span{font-size:12px;color:var(--mauve)}
+.round-btn{width:38px;height:38px;border-radius:50%;background:#FFF6F8;border:1px solid #F2DDE3;color:#C4556F;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bar{height:7px;border-radius:999px;background:#F7E9ED;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F2A3B8,#D8C8E8)}
+.value-row{display:flex;align-items:center;gap:8px}
+.value-input{flex:1;height:46px;border-radius:12px;border:1px solid #F2DDE3;background:#FFFDFD;padding:0 12px;font-size:15px;color:var(--plum);text-align:right}
+.value-unit{font-size:12px;color:var(--mauve);font-weight:600}
+.link-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 0 2px;font-size:12.5px;font-weight:600;color:#B8516C;border-top:1px solid #FBF1F3;margin-top:10px}
+.link-row svg{width:14px;height:14px;color:#CBB2BB}
+.pill-chip{display:inline-flex;align-items:center;gap:6px}
+.pill-x{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.7);font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;color:#7A4155}
+.add-pill{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.add-pill .plus{width:16px;height:16px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;color:#2F4A5C}
+.delete-link{display:block;width:100%;margin-top:14px;font-size:12.5px;color:#B23A55;font-weight:600;text-align:center;padding:10px}
+.logbar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:35;max-width:520px;margin:0 auto;padding:14px 18px 16px;display:none;background:linear-gradient(180deg,rgba(255,249,246,0) 0%,rgba(255,249,246,.97) 30%,#FFF9F6 62%,#FFF9F6 100%)}
+.logbar.on{display:block}
+.logbar button{width:100%;height:50px;border-radius:999px;color:#fff;font-weight:700;font-size:15px;background:linear-gradient(135deg,#EE8FA6,#DD6B86);box-shadow:0 8px 22px rgba(221,107,134,.30)}
+.chart-wrap{margin-top:6px}
+.chart-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mauve);margin-top:4px}
+.chart-note{font-size:11px;color:var(--mauve-soft);text-align:center;margin:8px 0 4px}
+
 /* ===== حالات فارغة ===== */
 .empty{background:#fff;border:1px dashed #F2D8DF;border-radius:var(--r-md);padding:24px 18px;text-align:center;margin-top:14px}
 .empty svg{width:52px;height:52px;margin-bottom:8px;opacity:.9}
@@ -698,6 +738,25 @@ textarea.notes::placeholder{color:#C4A9B2}
     </div>
   </div>
 </div>
+<div class="logbar" id="logbar"><button id="logSave">حفظ السجل</button></div>
+
+<div class="overlay" id="chartSheet" role="dialog" aria-modal="true" aria-labelledby="chartTitle">
+  <div class="sheet">
+    <h3 id="chartTitle">المخطط</h3>
+    <div id="chartBody"></div>
+    <div class="acts"><button class="cancel" id="chartClose">إغلاق</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="pillSheet" role="dialog" aria-modal="true" aria-labelledby="pillTitle">
+  <div class="sheet">
+    <h3 id="pillTitle">إضافة حبة</h3>
+    <p>اكتبي اسم الحبة أو جرعتها، مثل «فيتامين د 1000».</p>
+    <input id="pillInput" type="text" maxlength="40" placeholder="اسم الحبة" style="width:100%;height:48px;border-radius:14px;border:1px solid #F2DDE3;background:#FFFDFD;padding:0 14px;font-size:14px;margin-top:12px">
+    <div class="acts"><button class="cancel" id="pillCancel">إلغاء</button><button class="ok" id="pillAdd">إضافة</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -825,26 +884,149 @@ function headlineFor(ci){
 }
 
 /* ===================== السجلات ===================== */
+/* ===================== تعريفات التتبع اليومي ===================== */
 var FLOWS = [ {k:"light", l:"خفيف"}, {k:"medium", l:"متوسط"}, {k:"heavy", l:"غزير"}, {k:"none", l:"متوقف"} ];
-var MOODS = [ {k:"calm", l:"هادئة", i:"ic-face"}, {k:"happy", l:"سعيدة", i:"ic-spark"}, {k:"tense", l:"متوترة", i:"ic-cramp"},
-              {k:"sad", l:"حزينة", i:"ic-moon"}, {k:"moody", l:"متقلبة", i:"ic-heart"} ];
-var SYMPTOMS = [ {k:"cramps", l:"تقلصات", i:"ic-cramp"}, {k:"headache", l:"صداع", i:"ic-cramp"},
-                 {k:"bloating", l:"انتفاخ", i:"ic-drop"}, {k:"fatigue", l:"إرهاق", i:"ic-moon"},
-                 {k:"backpain", l:"ألم ظهر", i:"ic-heart"}, {k:"acne", l:"حب شباب", i:"ic-spark"} ];
 
-function blankLog(){ return { flow:null, moods:[], symptoms:[], water:0, sleep:0, note:"" }; }
+var MOODS = [
+  {k:"calm", l:"هادئة"}, {k:"happy", l:"سعيدة"}, {k:"energetic", l:"مليئة بالطاقة"}, {k:"frisky", l:"مرحة"},
+  {k:"moody", l:"تقلبات مزاجية"}, {k:"tense", l:"متوترة"}, {k:"sad", l:"حزينة"}, {k:"anxious", l:"قلقة"},
+  {k:"depressed", l:"مكتئبة"}, {k:"guilty", l:"شعور بالذنب"}, {k:"obsessive", l:"أفكار وسواسية"},
+  {k:"lowenergy", l:"طاقة منخفضة"}, {k:"apathetic", l:"لا مبالية"}, {k:"confused", l:"مرتبكة"},
+  {k:"selfcritical", l:"نقد ذاتي شديد"}
+];
+
+var SYMPTOMS = [
+  {k:"allfine", l:"كل شيء بخير"}, {k:"cramps", l:"تقلصات"}, {k:"tenderbreasts", l:"ألم الثدي"},
+  {k:"headache", l:"صداع"}, {k:"acne", l:"حب شباب"}, {k:"backpain", l:"ألم الظهر"},
+  {k:"fatigue", l:"إرهاق"}, {k:"cravings", l:"اشتهاء الطعام"}, {k:"insomnia", l:"أرق"},
+  {k:"abdominalpain", l:"ألم أسفل البطن"}, {k:"itching", l:"حكة مهبلية"}, {k:"dryness", l:"جفاف مهبلي"},
+  {k:"hotflashes", l:"هبّات ساخنة"}, {k:"nightsweats", l:"تعرّق ليلي"}, {k:"jointpain", l:"ألم المفاصل"},
+  {k:"brainfog", l:"ضباب ذهني"}, {k:"dryskin", l:"جفاف الجلد"}, {k:"dryeyes", l:"جفاف العين"},
+  {k:"bloating", l:"انتفاخ"}
+];
+
+var DIGESTION = [
+  {k:"nausea", l:"غثيان"}, {k:"bloating", l:"انتفاخ"}, {k:"constipation", l:"إمساك"}, {k:"diarrhea", l:"إسهال"}
+];
+
+var DISCHARGE = [
+  {k:"none", l:"لا إفرازات"}, {k:"creamy", l:"كريمية"}, {k:"watery", l:"مائية"}, {k:"sticky", l:"لزجة"},
+  {k:"eggwhite", l:"بياض البيض"}, {k:"spotting", l:"تنقيط"}, {k:"unusual", l:"غير معتادة"},
+  {k:"clumpy", l:"كتل بيضاء"}, {k:"gray", l:"رمادية"}
+];
+
+var SEX = [
+  {k:"none", l:"لم أمارس الجنس"}, {k:"protected", l:"جنس محمي"}, {k:"unprotected", l:"جنس غير محمي"},
+  {k:"oral", l:"جنس فموي"}, {k:"anal", l:"جنس شرجي"}, {k:"masturbation", l:"استمناء"},
+  {k:"touch", l:"لمس حسي"}, {k:"toys", l:"ألعاب جنسية"}, {k:"orgasm", l:"هزة الجماع"},
+  {k:"noorgasm", l:"بدون هزة"}, {k:"highdrive", l:"رغبة عالية"}, {k:"neutraldrive", l:"رغبة متوسطة"},
+  {k:"lowdrive", l:"رغبة منخفضة"}
+];
+
+var ACTIVITY = [
+  {k:"none", l:"لم أتمرن"}, {k:"yoga", l:"يوغا"}, {k:"gym", l:"نادٍ رياضي"},
+  {k:"aerobics", l:"تمارين هوائية ورقص"}, {k:"swimming", l:"سباحة"}, {k:"teamsports", l:"رياضات جماعية"},
+  {k:"running", l:"جري"}, {k:"cycling", l:"دراجة"}, {k:"walking", l:"مشي"}
+];
+
+var OTHER = [
+  {k:"travel", l:"سفر"}, {k:"stress", l:"توتر"}, {k:"meditation", l:"تأمل"}, {k:"journaling", l:"تدوين"},
+  {k:"kegel", l:"تمارين كيجل"}, {k:"breathing", l:"تمارين تنفس"}, {k:"injury", l:"مرض أو إصابة"},
+  {k:"alcohol", l:"كحول"}
+];
+
+var OV_TEST = [
+  {k:"none", l:"لم أجرِ اختباراً"}, {k:"positive", l:"اختبار: إيجابي"},
+  {k:"negative", l:"اختبار: سلبي"}, {k:"method", l:"التبويض: طريقتي"}
+];
+
+var PREG_TEST = [
+  {k:"none", l:"لم أجرِ اختباراً"}, {k:"positive", l:"إيجابي"},
+  {k:"negative", l:"سلبي"}, {k:"faint", l:"خط باهت"}
+];
+
+var OC_OPTS = [ {k:"ontime", l:"أخذتها في وقتها"}, {k:"yesterday", l:"حبة الأمس"} ];
+
+/* كل مجموعة: نوع العرض، المفتاح في السجل، واللون */
+var LOG_GROUPS = [
+  { id:"flow",      title:"النزيف",              hint:"شدة النزيف اليوم",            icon:"ic-drop",   tint:"blush",    type:"single", key:"flow",       items:FLOWS },
+  { id:"ovtest",    title:"اختبار التبويض",      hint:"سجّليه لتعرفي وقت التبويض",   icon:"ic-spark",  tint:"sky",      type:"single", key:"ovTest",     items:OV_TEST },
+  { id:"other",     title:"أخرى",                hint:"",                            icon:"ic-moon",   tint:"peach",    type:"multi",  key:"other",      items:OTHER },
+  { id:"activity",  title:"النشاط البدني",       hint:"",                            icon:"ic-run",    tint:"sage",     type:"multi",  key:"activity",   items:ACTIVITY, exclusive:"none" },
+  { id:"oc",        title:"حبوب منع الحمل",      hint:"",                            icon:"ic-bell",   tint:"sky",      type:"single", key:"oc",         items:OC_OPTS, link:"reminders" },
+  { id:"pills",     title:"حبوب أخرى",           hint:"سجّلي أي حبة تتناولينها",     icon:"ic-log",    tint:"sky",      type:"pills",  key:"pills",      link:"reminders" },
+  { id:"water",     title:"الماء",               hint:"",                            icon:"ic-drop",   tint:"sky",      type:"water",  key:"water" },
+  { id:"weight",    title:"الوزن",               hint:"",                            icon:"ic-chart",  tint:"lav",      type:"value",  key:"weight",     unit:"كغ", min:30, max:250, step:"0.1" },
+  { id:"temp",      title:"حرارة الجسم الأساسية", hint:"تُقاس صباحاً قبل النهوض",    icon:"ic-chart",  tint:"lav",      type:"value",  key:"temp",       unit:"°C", min:34, max:42,  step:"0.05" },
+  { id:"note",      title:"ملاحظات",             hint:"أي أعراض إضافية، أو كيف كان شعورك اليوم", icon:"ic-note", tint:"cream", type:"note", key:"note" },
+  { id:"sex",       title:"الجنس والرغبة",       hint:"",                            icon:"ic-heart",  tint:"blush",    type:"multi",  key:"sex",        items:SEX, sensitive:true },
+  { id:"mood",      title:"المزاج",              hint:"",                            icon:"ic-face",   tint:"peach",    type:"multi",  key:"moods",      items:MOODS },
+  { id:"symptoms",  title:"الأعراض",             hint:"",                            icon:"ic-cramp",  tint:"lav",      type:"multi",  key:"symptoms",   items:SYMPTOMS, exclusive:"allfine" },
+  { id:"discharge", title:"الإفرازات المهبلية",  hint:"",                            icon:"ic-drop",   tint:"rose",     type:"single", key:"discharge",  items:DISCHARGE, sensitive:true },
+  { id:"digestion", title:"الهضم والإخراج",      hint:"",                            icon:"ic-info",   tint:"peach",    type:"multi",  key:"digestion",  items:DIGESTION },
+  { id:"pregtest",  title:"اختبار الحمل",        hint:"",                            icon:"ic-shield", tint:"peach",    type:"single", key:"pregTest",   items:PREG_TEST },
+  { id:"sleep",     title:"ساعات النوم",         hint:"",                            icon:"ic-moon",   tint:"lav",      type:"sleep",  key:"sleep" }
+];
+
+var TINTS = {
+  blush: { weak:"#FDEFF3", strong:"#F9CFDB", line:"#EFB3C5", ink:"#7A4155" },
+  lav:   { weak:"#F5F0FB", strong:"#E2D6F0", line:"#CDB9E4", ink:"#4F3E66" },
+  peach: { weak:"#FFF4EC", strong:"#FBDDC8", line:"#F2C6A8", ink:"#6E4632" },
+  sage:  { weak:"#EFF6EE", strong:"#CFE6CC", line:"#B4D6B0", ink:"#33502F" },
+  sky:   { weak:"#EEF5FA", strong:"#CFE4F3", line:"#B3D3EA", ink:"#2F4A5C" },
+  rose:  { weak:"#FCEFF2", strong:"#F6D2DC", line:"#EBB6C5", ink:"#6E3A4E" },
+  cream: { weak:"#FBF6EF", strong:"#F1E6D6", line:"#E3D3BE", ink:"#5C4A32" }
+};
+
+function labelOf(list, key){
+  for(var i=0;i<list.length;i++){ if(list[i].k===key) return list[i].l; }
+  return key;
+}
+function findGroup(id){
+  for(var i=0;i<LOG_GROUPS.length;i++){ if(LOG_GROUPS[i].id===id) return LOG_GROUPS[i]; }
+  return null;
+}
+
+function blankLog(){
+  return {
+    flow:null, moods:[], symptoms:[], water:0, sleep:0, note:"",
+    ovTest:null, other:[], activity:[], oc:null, pills:[],
+    weight:null, temp:null, sex:[], discharge:null, digestion:[], pregTest:null
+  };
+}
 function getLog(dISO){ var l = S.logs[dISO]; return l ? l : null; }
 function ensureLog(dISO){
   if(!S.logs[dISO]) S.logs[dISO] = blankLog();
   var l = S.logs[dISO];
-  if(!l.moods) l.moods = []; if(!l.symptoms) l.symptoms = [];
-  if(typeof l.water!=="number") l.water = 0; if(typeof l.sleep!=="number") l.sleep = 0;
+  var d = blankLog();
+  for(var k in d){ if(!(k in l)) l[k] = d[k]; }
+  if(!Array.isArray(l.moods)) l.moods = [];
+  if(!Array.isArray(l.symptoms)) l.symptoms = [];
+  if(!Array.isArray(l.other)) l.other = [];
+  if(!Array.isArray(l.activity)) l.activity = [];
+  if(!Array.isArray(l.sex)) l.sex = [];
+  if(!Array.isArray(l.digestion)) l.digestion = [];
+  if(!Array.isArray(l.pills)) l.pills = [];
+  if(typeof l.water!=="number") l.water = 0;
+  if(typeof l.sleep!=="number") l.sleep = 0;
   if(typeof l.note!=="string") l.note = "";
   return l;
 }
 function logHasContent(l){
   if(!l) return false;
-  return !!(l.flow || (l.moods&&l.moods.length) || (l.symptoms&&l.symptoms.length) || l.water>0 || l.sleep>0 || (l.note&&l.note.trim()));
+  if(l.flow || l.ovTest || l.oc || l.discharge || l.pregTest) return true;
+  if(typeof l.weight==="number" || typeof l.temp==="number") return true;
+  if(l.water>0 || l.sleep>0) return true;
+  if(l.note && l.note.trim()) return true;
+  var arrs = ["moods","symptoms","other","activity","sex","digestion","pills"];
+  for(var i=0;i<arrs.length;i++){ if(l[arrs[i]] && l[arrs[i]].length) return true; }
+  return false;
+}
+function allChipLists(){ return [FLOWS, MOODS, SYMPTOMS, DIGESTION, DISCHARGE, SEX, ACTIVITY, OTHER, OV_TEST, PREG_TEST, OC_OPTS]; }
+function chipLabel(k){
+  var lists = allChipLists();
+  for(var i=0;i<lists.length;i++){ var l = labelOf(lists[i], k); if(l!==k) return l; }
+  return k;
 }
 
 /* ===================== النصائح ===================== */
@@ -955,6 +1137,10 @@ function showScreen(id){
   if(s) s.classList.add("on");
   var isTab = Object.prototype.hasOwnProperty.call(TAB_IDS, id);
   $("#navbar").style.display = (id==="welcome"||id==="onboard") ? "none" : "flex";
+  var lb = document.getElementById("logbar");
+  if(lb) lb.classList.toggle("on", id === "log");
+  var logScreen = document.getElementById("log");
+  if(logScreen) logScreen.style.paddingBottom = (id === "log") ? "calc(var(--nav-h) + 92px + env(safe-area-inset-bottom))" : "";
   if(isTab){
     currentTab = id;
     $$(".nav-item").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===id); });
@@ -1200,15 +1386,43 @@ function renderCalendar(){
 /* ===================== التتبع اليومي ===================== */
 var currentLogDate = null;
 var DRAFT = null;
+var revealed = { sex:false, discharge:false };
 
 function renderLog(dateISOin){
   var dISO = dateISOin || todayISO();
   currentLogDate = dISO;
   var existing = getLog(dISO);
   DRAFT = existing ? JSON.parse(JSON.stringify(existing)) : blankLog();
-  if(!DRAFT.moods) DRAFT.moods = [];
-  if(!DRAFT.symptoms) DRAFT.symptoms = [];
+  var d = blankLog();
+  for(var k in d){ if(!(k in DRAFT) || DRAFT[k]===undefined) DRAFT[k] = d[k]; }
   drawLog();
+}
+
+function chipEl(label, on, tint, onPick, extraClass){
+  var t = TINTS[tint] || TINTS.blush;
+  var b = el("button", "opt" + (on?" on":"") + (extraClass?(" "+extraClass):""));
+  b.style.setProperty("--weak", t.weak);
+  b.style.setProperty("--strong", t.strong);
+  b.style.setProperty("--line", t.line);
+  b.style.setProperty("--ink", t.ink);
+  b.textContent = label;
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.addEventListener("click", onPick);
+  return b;
+}
+
+function cardHead(g, extra){
+  var t = TINTS[g.tint] || TINTS.blush;
+  var h = el("div","log-head");
+  var ico = el("span","log-ico");
+  ico.style.background = t.weak; ico.style.color = t.ink;
+  ico.innerHTML = icon(g.icon);
+  h.appendChild(ico);
+  var tt = el("div","log-title");
+  tt.innerHTML = "<b>" + g.title + "</b>" + (g.hint ? "<span>" + g.hint + "</span>" : "");
+  h.appendChild(tt);
+  if(extra) h.appendChild(extra);
+  return h;
 }
 
 function drawLog(){
@@ -1221,123 +1435,258 @@ function drawLog(){
   var body = $("#logBody");
   body.innerHTML = "";
 
-  /* شدة النزيف */
-  var b1 = el("div","block");
-  b1.innerHTML = '<h4>' + icon("ic-drop") + 'شدة النزيف</h4>';
-  var w1 = el("div","wrap-chips");
-  FLOWS.forEach(function(f){
-    var on = DRAFT.flow === f.k;
-    var p = el("button","pick" + (on?" on":""), f.l);
-    p.setAttribute("aria-pressed", on?"true":"false");
-    p.addEventListener("click", function(){
-      DRAFT.flow = (DRAFT.flow===f.k) ? null : f.k;
-      drawLog();
-    });
-    w1.appendChild(p);
+  LOG_GROUPS.forEach(function(g){
+    var t = TINTS[g.tint] || TINTS.blush;
+    var card = el("div","log-card");
+
+    /* الفئات الحساسة: مخفية حتى تطلبه المستخدمة */
+    if(g.sensitive && !revealed[g.id]){
+      var head = cardHead(g);
+      var eye = el("button","reveal-btn");
+      eye.innerHTML = icon("ic-shield") + "إظهار";
+      eye.addEventListener("click", function(){ revealed[g.id] = true; drawLog(); });
+      head.appendChild(eye);
+      card.appendChild(head);
+      var hidden = el("div","hidden-note", "هذه الفئة خاصة — تظهر فقط عندما تطلبينها.");
+      card.appendChild(hidden);
+      body.appendChild(card);
+      return;
+    }
+
+    var head2 = cardHead(g);
+    if(g.sensitive){
+      var hide = el("button","reveal-btn");
+      hide.innerHTML = "إخفاء";
+      hide.addEventListener("click", function(){ revealed[g.id] = false; drawLog(); });
+      head2.appendChild(hide);
+    }
+    card.appendChild(head2);
+
+    if(g.type === "single" || g.type === "multi"){
+      var wrap = el("div","chipwrap");
+      g.items.forEach(function(it){
+        var on = g.type === "single" ? DRAFT[g.key] === it.k : (DRAFT[g.key]||[]).indexOf(it.k) >= 0;
+        var b = chipEl(it.l, on, g.tint, function(){
+          if(g.type === "single"){
+            DRAFT[g.key] = (DRAFT[g.key] === it.k) ? null : it.k;
+          } else {
+            var arr = DRAFT[g.key] || (DRAFT[g.key] = []);
+            var i = arr.indexOf(it.k);
+            if(i >= 0) arr.splice(i,1);
+            else {
+              if(g.exclusive){
+                if(it.k === g.exclusive){ arr.length = 0; }
+                else { var j = arr.indexOf(g.exclusive); if(j>=0) arr.splice(j,1); }
+              }
+              arr.push(it.k);
+            }
+          }
+          drawLog();
+        });
+        wrap.appendChild(b);
+      });
+      card.appendChild(wrap);
+      if(g.link === "reminders"){
+        card.appendChild(linkRow("إعداد تذكير", "ic-bell"));
+      }
+    }
+
+    if(g.type === "water"){
+      var target = 8;
+      var row = el("div","water-row");
+      var val = el("div","water-val");
+      val.innerHTML = '<b>' + ar(DRAFT.water||0) + '</b><span>/ ' + ar(target) + ' أكواب</span>';
+      var minus = el("button","round-btn","−"); minus.setAttribute("aria-label","إنقاص");
+      var plus = el("button","round-btn","+"); plus.setAttribute("aria-label","زيادة");
+      minus.addEventListener("click", function(){ DRAFT.water = Math.max(0,(DRAFT.water||0)-1); drawLog(); });
+      plus.addEventListener("click", function(){ DRAFT.water = Math.min(20,(DRAFT.water||0)+1); drawLog(); });
+      row.appendChild(val); row.appendChild(minus); row.appendChild(plus);
+      card.appendChild(row);
+      var bar = el("div","bar");
+      var fill = el("i"); fill.style.width = Math.min(100, Math.round((DRAFT.water||0)/target*100)) + "%";
+      bar.appendChild(fill); card.appendChild(bar);
+    }
+
+    if(g.type === "value"){
+      var has = typeof DRAFT[g.key] === "number";
+      var row2 = el("div","value-row");
+      var inp = el("input","value-input");
+      inp.type = "number"; inp.step = g.step; inp.inputMode = "decimal";
+      inp.placeholder = g.id === "weight" ? "سجّلي وزنك" : "سجّلي الحرارة";
+      if(has) inp.value = String(DRAFT[g.key]);
+      inp.setAttribute("aria-label", g.title);
+      inp.addEventListener("input", function(){
+        var v = parseFloat(inp.value);
+        DRAFT[g.key] = isNaN(v) ? null : v;
+      });
+      var unit = el("span","value-unit", g.unit); unit.setAttribute("dir","ltr");
+      row2.appendChild(inp); row2.appendChild(unit);
+      card.appendChild(row2);
+      var chartBtn = el("button","link-row", '<span>عرض المخطط</span>' + icon("ic-chev-l"));
+      chartBtn.addEventListener("click", function(){ openChart(g.id); });
+      card.appendChild(chartBtn);
+    }
+
+    if(g.type === "note"){
+      var ta = el("textarea","notes");
+      ta.placeholder = "أي أعراض إضافية، أو كيف كان شعورك اليوم...";
+      ta.value = DRAFT.note || "";
+      ta.addEventListener("input", function(){ DRAFT.note = ta.value; });
+      card.appendChild(ta);
+    }
+
+    if(g.type === "pills"){
+      var pw = el("div","chipwrap");
+      (DRAFT.pills||[]).forEach(function(name, idx){
+        var chip = el("span","opt on pill-chip");
+        var t2 = TINTS[g.tint];
+        chip.style.setProperty("--strong", t2.strong); chip.style.setProperty("--line", t2.line); chip.style.setProperty("--ink", t2.ink);
+        chip.textContent = name;
+        var x = el("button","pill-x","×");
+        x.setAttribute("aria-label","حذف " + name);
+        x.addEventListener("click", function(){ DRAFT.pills.splice(idx,1); drawLog(); });
+        chip.appendChild(x);
+        pw.appendChild(chip);
+      });
+      var add = el("button","opt add-pill");
+      add.style.setProperty("--weak", TINTS[g.tint].weak);
+      add.innerHTML = '<span class="plus">+</span> إضافة حبة';
+      add.addEventListener("click", function(){ openPillSheet(); });
+      pw.appendChild(add);
+      card.appendChild(pw);
+      if(g.link === "reminders"){
+        card.appendChild(linkRow("إعداد تذكير", "ic-bell"));
+      }
+    }
+
+    if(g.type === "sleep"){
+      var srow = el("div","stepper");
+      srow.innerHTML = '<span class="lbl">كم ساعة نمتِ؟</span>';
+      var ctl = el("div","ctl");
+      ctl.innerHTML = '<button aria-label="إنقاص" id="sleepMinus">−</button><span class="val" id="sleepVal">' + ar(DRAFT.sleep||0) + '</span><button aria-label="زيادة" id="sleepPlus">+</button>';
+      srow.appendChild(ctl);
+      card.appendChild(srow);
+    }
+
+    body.appendChild(card);
   });
-  b1.appendChild(w1);
-  body.appendChild(b1);
 
-  /* المزاج */
-  var b2 = el("div","block");
-  b2.innerHTML = '<h4>' + icon("ic-face") + 'المزاج <span class="hint">اختاري أكثر من واحدة</span></h4>';
-  var w2 = el("div","wrap-chips");
-  MOODS.forEach(function(m){
-    var on = DRAFT.moods.indexOf(m.k) >= 0;
-    var p = el("button","pick" + (on?" on":""), icon(m.i) + m.l);
-    p.setAttribute("aria-pressed", on?"true":"false");
-    p.addEventListener("click", function(){
-      var i = DRAFT.moods.indexOf(m.k);
-      if(i>=0) DRAFT.moods.splice(i,1); else DRAFT.moods.push(m.k);
-      drawLog();
-    });
-    w2.appendChild(p);
-  });
-  b2.appendChild(w2);
-  body.appendChild(b2);
+  /* أحداث النوم */
+  var sm = $("#sleepMinus"), sp = $("#sleepPlus");
+  if(sm) sm.addEventListener("click", function(){ DRAFT.sleep = Math.max(0,(DRAFT.sleep||0)-1); drawLog(); });
+  if(sp) sp.addEventListener("click", function(){ DRAFT.sleep = Math.min(16,(DRAFT.sleep||0)+1); drawLog(); });
 
-  /* الأعراض */
-  var b3 = el("div","block");
-  b3.innerHTML = '<h4>' + icon("ic-heart") + 'الأعراض الجسدية</h4>';
-  var w3 = el("div","wrap-chips");
-  SYMPTOMS.forEach(function(s){
-    var on = DRAFT.symptoms.indexOf(s.k) >= 0;
-    var p = el("button","pick" + (on?" on":""), s.l);
-    p.setAttribute("aria-pressed", on?"true":"false");
-    p.addEventListener("click", function(){
-      var i = DRAFT.symptoms.indexOf(s.k);
-      if(i>=0) DRAFT.symptoms.splice(i,1); else DRAFT.symptoms.push(s.k);
-      drawLog();
-    });
-    w3.appendChild(p);
-  });
-  b3.appendChild(w3);
-  body.appendChild(b3);
-
-  /* الماء والنوم */
-  var b4 = el("div","block");
-  b4.innerHTML = '<h4>' + icon("ic-drop") + 'الماء والنوم</h4>';
-  var s1 = el("div","stepper");
-  s1.innerHTML = '<span class="lbl">أكواب الماء اليوم</span>';
-  var c1 = el("div","ctl");
-  c1.innerHTML = '<button aria-label="إنقاص" id="waterMinus">−</button><span class="val" id="waterVal">' + ar(DRAFT.water) + '</span><button aria-label="زيادة" id="waterPlus">+</button>';
-  s1.appendChild(c1);
-  b4.appendChild(s1);
-  var s2 = el("div","stepper"); s2.style.marginTop = "12px";
-  s2.innerHTML = '<span class="lbl">ساعات النوم</span>';
-  var c2 = el("div","ctl");
-  c2.innerHTML = '<button aria-label="إنقاص" id="sleepMinus">−</button><span class="val" id="sleepVal">' + ar(DRAFT.sleep) + '</span><button aria-label="زيادة" id="sleepPlus">+</button>';
-  s2.appendChild(c2);
-  b4.appendChild(s2);
-  body.appendChild(b4);
-
-  /* الملاحظات */
-  var b5 = el("div","block");
-  b5.innerHTML = '<h4>' + icon("ic-note") + 'ملاحظاتكِ اليومية</h4>';
-  var ta = el("textarea","notes");
-  ta.placeholder = "اكتبي ما تشعرين به اليوم... سطر يكفي.";
-  ta.value = DRAFT.note || "";
-  ta.addEventListener("input", function(){ DRAFT.note = ta.value; });
-  b5.appendChild(ta);
-  body.appendChild(b5);
-
-  /* الحفظ */
-  var row = el("div","save-row");
-  var save = el("button","btn-save","حفظ السجل");
-  save.addEventListener("click", saveLog);
-  row.appendChild(save);
+  /* حذف السجل */
   if(logHasContent(getLog(dISO))){
-    var del = el("button","btn-ghost","حذف");
+    var del = el("button","delete-link", "حذف سجل هذا اليوم");
     del.addEventListener("click", function(){
       dialog({ title:"حذف سجل اليوم؟", text:"سيُحذف سجل " + fmtLong(dt) + " نهائياً من هاتفكِ، ولا يمكن استرجاعه.",
         ok:"حذف", danger:true, onOk:function(){
           delete S.logs[dISO]; saveState(); closeDialog(); renderLog(dISO); toast("تم حذف السجل");
         }});
     });
-    row.appendChild(del);
+    body.appendChild(del);
   }
-  body.appendChild(row);
-
   var note = el("div","page-sub");
-  note.style.textAlign = "center"; note.style.marginTop = "10px";
+  note.style.textAlign = "center"; note.style.margin = "14px 0 4px";
   note.textContent = "يُحفظ كل شيء على هاتفكِ فقط، بلا حساب وبلا إنترنت.";
   body.appendChild(note);
 
-  /* أحداث الماء والنوم */
-  $("#waterPlus").addEventListener("click", function(){ DRAFT.water = Math.min(20, (DRAFT.water||0)+1); drawLog(); });
-  $("#waterMinus").addEventListener("click", function(){ DRAFT.water = Math.max(0, (DRAFT.water||0)-1); drawLog(); });
-  $("#sleepPlus").addEventListener("click", function(){ DRAFT.sleep = Math.min(16, (DRAFT.sleep||0)+1); drawLog(); });
-  $("#sleepMinus").addEventListener("click", function(){ DRAFT.sleep = Math.max(0, (DRAFT.sleep||0)-1); drawLog(); });
+  drawLogBar();
+}
+
+function linkRow(label, ico){
+  var b = el("button","link-row", '<span>' + label + '</span>' + icon("ic-chev-l"));
+  b.addEventListener("click", function(){
+    goTab("profile");
+    toast("التذكيرات في «حسابي»");
+  });
+  return b;
+}
+
+function drawLogBar(){
+  var bar = $("#logbar");
+  if(!bar) return;
+  var onScreen = $("#log").classList.contains("on");
+  bar.classList.toggle("on", onScreen);
+  $("#log").style.paddingBottom = onScreen ? "calc(var(--nav-h) + 92px + env(safe-area-inset-bottom))" : "";
 }
 
 function saveLog(){
   var dISO = currentLogDate;
+  /* تحقق من القيم الرقمية */
+  if(typeof DRAFT.weight === "number" && (DRAFT.weight < 30 || DRAFT.weight > 250)){
+    toast("الوزن يجب أن يكون بين 30 و250 كغ"); return;
+  }
+  if(typeof DRAFT.temp === "number" && (DRAFT.temp < 34 || DRAFT.temp > 42)){
+    toast("الحرارة يجب أن تكون بين 34 و42 درجة"); return;
+  }
   if(logHasContent(DRAFT)){ S.logs[dISO] = JSON.parse(JSON.stringify(DRAFT)); }
   else { delete S.logs[dISO]; }
   saveState();
   toast(logHasContent(DRAFT) ? "تم حفظ سجل " + fmtShort(parseISO(dISO)) : "السجل فارغ، لم يُحفظ شيء");
   renderLog(dISO);
   if(currentTab === "home") renderHome();
+}
+
+/* ===================== المخططات ===================== */
+function seriesFor(kind){
+  var keys = Object.keys(S.logs).sort();
+  var out = [];
+  keys.forEach(function(k){
+    var l = S.logs[k];
+    if(l && typeof l[kind] === "number") out.push({ d:k, v:l[kind] });
+  });
+  return out.slice(-30);
+}
+
+function openChart(kind){
+  var g = findGroup(kind);
+  var data = seriesFor(kind);
+  $("#chartTitle").textContent = (kind === "weight" ? "مخطط الوزن" : "مخطط حرارة الجسم الأساسية");
+  var body = $("#chartBody");
+  if(data.length < 2){
+    body.innerHTML = '<div class="empty" style="margin-top:0">' + icon("ic-chart") +
+      '<h4>لا يوجد ما يكفي بعد</h4><p>سجّلي القيمة في يومين مختلفين على الأقل ليظهر المخطط.</p></div>';
+  } else {
+    var vals = data.map(function(p){ return p.v; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    if(min === max){ min -= 0.5; max += 0.5; }
+    var W = 280, H = 120, pad = 10;
+    var pts = data.map(function(p, i){
+      var x = pad + i * ((W - pad*2) / Math.max(1, data.length-1));
+      var y = H - pad - ((p.v - min) / (max - min)) * (H - pad*2);
+      return [x, y];
+    });
+    var line = pts.map(function(p, i){ return (i? "L":"M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    var area = line + " L" + pts[pts.length-1][0].toFixed(1) + " " + (H-pad) + " L" + pts[0][0].toFixed(1) + " " + (H-pad) + " Z";
+    var dots = pts.map(function(p){ return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.6" fill="#D9627E"/>'; }).join("");
+    body.innerHTML =
+      '<div class="chart-wrap"><svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">' +
+        '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4A7B9" stop-opacity=".45"/><stop offset="1" stop-color="#F4A7B9" stop-opacity="0"/></linearGradient></defs>' +
+        '<path d="'+area+'" fill="url(#cg)"/>' +
+        '<path d="'+line+'" fill="none" stroke="#D9627E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        dots + '</svg></div>' +
+      '<div class="chart-legend"><span>الأدنى <span dir="ltr">' + ar(round2(min)) + ' ' + g.unit + '</span></span><span>الأعلى <span dir="ltr">' + ar(round2(max)) + ' ' + g.unit + '</span></span></div>' +
+      '<div class="chart-note">عدد القراءات: ' + ar(data.length) + '</div>';
+  }
+  $("#chartSheet").classList.add("on");
+}
+function round2(n){ return Math.round(n*100)/100; }
+
+/* ===================== إضافة حبة ===================== */
+function openPillSheet(){
+  $("#pillInput").value = "";
+  $("#pillSheet").classList.add("on");
+  setTimeout(function(){ $("#pillInput").focus(); }, 120);
+}
+function addPill(){
+  var v = ($("#pillInput").value || "").trim();
+  if(!v){ toast("اكتبي اسم الحبة"); return; }
+  DRAFT.pills = DRAFT.pills || [];
+  DRAFT.pills.push(v.slice(0,40));
+  $("#pillSheet").classList.remove("on");
+  drawLog();
 }
 
 /* ===================== النصائح ===================== */
@@ -1530,7 +1879,7 @@ function renderProfile(){
   h += '</div></div>';
 
   h += '<div class="list"><div class="lh">عن التطبيق</div>' +
-    row("ic-info","وردي — الإصدار 1.1","تطبيق تتبع الدورة والعناية النسائية","", "") +
+    row("ic-info","وردي — الإصدار 1.2","تطبيق تتبع الدورة والعناية النسائية","", "") +
     row("ic-shield","يعمل بلا إنترنت","كل البيانات محلية على الجهاز","", "") +
     '</div>';
 
@@ -1854,6 +2203,14 @@ function wire(){
     toast("يمكنكِ إضافة بيانات الدورة من حسابي");
   });
 
+  $("#logSave").addEventListener("click", saveLog);
+  $("#chartClose").addEventListener("click", function(){ $("#chartSheet").classList.remove("on"); });
+  $("#chartSheet").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("on"); });
+  $("#pillCancel").addEventListener("click", function(){ $("#pillSheet").classList.remove("on"); });
+  $("#pillAdd").addEventListener("click", addPill);
+  $("#pillInput").addEventListener("keydown", function(e){ if(e.key === "Enter") addPill(); });
+  $("#pillSheet").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("on"); });
+
   $("#dlgCancel").addEventListener("click", closeDialog);
   $("#dlgOk").addEventListener("click", function(){ if(dlgOkFn) dlgOkFn(); else closeDialog(); });
   $("#dialog").addEventListener("click", function(e){ if(e.target === this) closeDialog(); });
@@ -1921,7 +2278,8 @@ window.Wardi = {
   openRoute: function(route){
     if(route === "log"){ renderLog(todayISO()); goTab("log"); }
     else { goTab("home"); }
-  }
+  },
+  revealed: function(){ return revealed; }
 };
 </script>
 </body>

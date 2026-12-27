@@ -8,7 +8,7 @@ No account, no ads, and no network permission at all.
 
 [![Latest release](https://img.shields.io/github/v/release/younesskchich/wardi?label=release&color=d6336c)](https://github.com/younesskchich/wardi/releases/latest)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](#install)
-[![APK](https://img.shields.io/badge/APK-777%20KB-d6336c)](#download)
+[![APK](https://img.shields.io/badge/APK-781%20KB-d6336c)](#download)
 [![No network](https://img.shields.io/badge/no%20network-no%20ads-d6336c)](#privacy)
 
 </div>
@@ -17,19 +17,24 @@ No account, no ads, and no network permission at all.
 
 | | File | Size |
 | --- | --- | --- |
-| **Signed APK** | [Latest release](https://github.com/younesskchich/wardi/releases/latest) | 777 KB |
+| **Signed APK** | [Latest release](https://github.com/younesskchich/wardi/releases/latest) | 781 KB |
 
-Needs Android 7.0 or newer. Current version **1.1** (versionCode 2).
+Needs Android 7.0 or newer. Current version **1.2** (versionCode 3).
 
 > [!NOTE]
 > The app ships only from this repository's Releases page. The APK is signed, and it needs no account and no root.
 
 ## Screenshots
 
-| Home | Calendar | Reminders |
+| Home | Calendar | Daily log |
 | --- | --- | --- |
-| ![Home](docs/screenshots/home.png) | ![Calendar](docs/screenshots/calendar.png) | ![Reminders](docs/screenshots/reminders.png) |
-| The cycle ring with the phase and the countdown, the week strip, and today's tip | Period days, the fertile window, the ovulation day, and the days you logged | The three reminders, the app lock, and the note about where the data stays |
+| ![Home](docs/screenshots/home.png) | ![Calendar](docs/screenshots/calendar.png) | ![Daily log](docs/screenshots/daily-log.png) |
+| The cycle ring with the phase and the countdown, the week strip, and today's tip | Period days, the fertile window, the ovulation day, and a badge on the days you saved a log | The full tracking screen: flow, mood, symptoms, water, weight, temperature, sleep and a note |
+
+| Tips | Welcome |
+| --- | --- |
+| ![Tips](docs/screenshots/tips.png) | ![Welcome](docs/screenshots/welcome.png) |
+| The ten articles in four filterable categories | The first screen: the greeting, the illustration and the way in |
 
 These are renders of the app's own page at 393 px wide, not captures from a physical phone.
 
@@ -37,7 +42,9 @@ These are renders of the app's own page at 393 px wide, not captures from a phys
 
 - **Cycle and ovulation prediction** — you enter the first day of your last period, the cycle length (21 to 40 days, 28 by default) and the period length (2 to 10 days, 5 by default). The ovulation day is the cycle length minus 14, the fertile window is the five days before it plus the day itself, and the four phases (period, follicular, ovulation, luteal) are worked out from those dates for any month you open, past or future.
 - **Home** — a week strip, the cycle ring with the current phase and the countdown to ovulation, quick mood and symptom chips, and a tip for the phase you are in.
-- **Daily log** — flow, mood, symptoms, a water counter, hours of sleep and a note, saved per date, and editable or deletable for any day.
+- **Daily log** — the full tracking screen: seventeen cards for flow, mood, symptoms, sex drive, discharge, an ovulation test, activity, other factors, water, weight, basal temperature, sleep, medication and a free note, saved per date and editable or deletable for any day.
+- **Sensitive cards hidden by default** — sex drive and discharge start collapsed behind an «إظهار» control, and the choice is remembered for the session only.
+- **Weight and temperature charts** — a small line chart of the last saved values for each, opened from the card itself.
 - **Calendar** — a month grid with the period days, the fertile window, the ovulation day and a badge on the days you logged, plus a line under it with the next fertile window and ovulation date.
 - **Tips** — ten short articles in four categories: nutrition, movement, pain and mental.
 - **Reminders** — three toggles: two days before the expected period, on the ovulation day, and a nudge if nothing was logged today. Each one is also a real system notification, not only a line inside the app.
@@ -87,7 +94,7 @@ There is no LICENSE file in this repo: the source is published to be read and un
 <details>
 <summary><b>Technical notes</b></summary>
 
-- Package `com.wardi.app`, version 1.1 (versionCode 2), minSdk 24 (Android 7.0), targetSdk 34, `supportsRtl="true"`.
+- Package `com.wardi.app`, version 1.2 (versionCode 3), minSdk 24 (Android 7.0), targetSdk 34, `supportsRtl="true"`.
 - The whole interface is one file: `app/src/main/assets/www/index.html` — the design system, the screens, the cycle engine and the storage. The Cairo font is embedded in it, which is why the APK is about 780 KB.
 - `app/src/main/java/com/wardi/app/MainActivity.kt` is a single WebView activity that serves that file and exposes one JavaScript bridge. `Reminders.kt` holds the scheduling side.
 - Reminder chain: on every save the page writes the cycle dates through the bridge; `MainActivity.Bridge` stores them in `SharedPreferences` (`wardi_reminders`) and asks `ReminderScheduler` to sync; `ReminderScheduler` keeps one `JobScheduler` job (id 4201, periodic, at most every 6 hours, `setPersisted(true)`) and cancels it when every toggle is off; `ReminderJobService` runs `ReminderEngine`, which decides which of the three reminders is due and posts at most one of each per day; `Notifier` posts on three separate channels (`wardi_period`, `wardi_ovulation`, `wardi_daily`) and opens the app on the right tab; `BootReceiver` re-registers the job on `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED`.
