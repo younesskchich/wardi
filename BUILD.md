@@ -1,12 +1,12 @@
-# Building Wardi 1.3
+# Building Wardi 1.4
 
-- Package `com.wardi.app`, version `1.3` (`versionCode 4`), minSdk 24, targetSdk 34
+- Package `com.wardi.app`, version `1.4` (`versionCode 5`), minSdk 24, targetSdk 34
 - Requirements: JDK 17, Android SDK Platform 34 and Build-Tools 34.0.0, Gradle 8.7, Android Gradle Plugin 8.5.2
 - There are no third-party dependencies: the activity uses only the Android framework
 
 ## With Android Studio / Gradle
 
-1. Open the `Wardi-1.3` folder in Android Studio, point the Gradle JDK at 17, and let it set the SDK path. From a terminal set `ANDROID_HOME`, or create `local.properties` with `sdk.dir=...`.
+1. Open the `Wardi-1.4` folder in Android Studio, point the Gradle JDK at 17, and let it set the SDK path. From a terminal set `ANDROID_HOME`, or create `local.properties` with `sdk.dir=...`.
 2. `./gradlew :app:assembleDebug` for a debug build, `./gradlew :app:assembleRelease` for a release build.
 3. To sign a release build, create `keystore.properties` next to `settings.gradle`:
 
@@ -30,7 +30,7 @@ AJ=$ANDROID_HOME/platforms/android-34/android.jar
 # 1. resources (add package="com.wardi.app" to the manifest first: AGP injects it, aapt2 needs it)
 $BT/aapt2 compile --dir app/src/main/res -o out/res.zip
 $BT/aapt2 link --auto-add-overlay -o out/base.apk -I $AJ --manifest out/AndroidManifest.xml -R out/res.zip \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code 4 --version-name 1.3
+  --min-sdk-version 24 --target-sdk-version 34 --version-code 5 --version-name 1.4
 
 # 2. Kotlin -> classes -> dex
 kotlinc -jvm-target 1.8 -classpath $AJ -d out/classes app/src/main/java/com/wardi/app/MainActivity.kt
@@ -47,8 +47,8 @@ mkdir -p stage/assets/www && cp app/src/main/assets/www/index.html stage/assets/
 # 4. align and sign
 $BT/zipalign -f -p 4 stage/app.apk out/app-aligned.apk
 $BT/apksigner sign --ks wardi-release.jks --ks-key-alias wardi \
-  --out Wardi-1.3.apk out/app-aligned.apk
-$BT/apksigner verify --print-certs Wardi-1.3.apk
+  --out Wardi-1.4.apk out/app-aligned.apk
+$BT/apksigner verify --print-certs Wardi-1.4.apk
 ```
 
 `classes.dex` must sit at the APK root, not in a subfolder, or Android will install the app and then fail to find the activity.

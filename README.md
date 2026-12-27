@@ -8,7 +8,7 @@ No account, no ads, and no network permission at all.
 
 [![Latest release](https://img.shields.io/github/v/release/younesskchich/wardi?label=release&color=d6336c)](https://github.com/younesskchich/wardi/releases/latest)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](#install)
-[![APK](https://img.shields.io/badge/APK-785%20KB-d6336c)](#download)
+[![APK](https://img.shields.io/badge/APK-789%20KB-d6336c)](#download)
 [![No network](https://img.shields.io/badge/no%20network-no%20ads-d6336c)](#privacy)
 
 </div>
@@ -17,9 +17,9 @@ No account, no ads, and no network permission at all.
 
 | | File | Size |
 | --- | --- | --- |
-| **Signed APK** | [Latest release](https://github.com/younesskchich/wardi/releases/latest) | 785 KB |
+| **Signed APK** | [Latest release](https://github.com/younesskchich/wardi/releases/latest) | 789 KB |
 
-Needs Android 7.0 or newer. Current version **1.3** (versionCode 4).
+Needs Android 7.0 or newer. Current version **1.4** (versionCode 5).
 
 > [!NOTE]
 > The app ships only from this repository's Releases page. The APK is signed, and it needs no account and no root.
@@ -42,10 +42,13 @@ These are renders of the app's own page at 393 px wide, not captures from a phys
 
 - **Cycle and ovulation prediction** — you enter the first day of your last period, the cycle length (21 to 40 days, 28 by default) and the period length (2 to 10 days, 5 by default). The ovulation day is the cycle length minus 14, the fertile window is the five days before it plus the day itself, and the four phases (period, follicular, ovulation, luteal) are worked out from those dates for any month you open, past or future.
 - **Home** — a week strip, the cycle ring with the current phase and the countdown to ovulation, quick mood and symptom chips, and a tip for the phase you are in.
-- **Daily log** — the full tracking screen: seventeen cards for flow, mood, symptoms, sex drive, discharge, an ovulation test, activity, other factors, water, weight, basal temperature, sleep, medication and a free note, saved per date and editable or deletable for any day.
+- **Daily log** — the full tracking screen: seventeen cards for bleeding, mood, symptoms, sex drive, discharge, an ovulation test, activity, other factors, water, weight, basal temperature, sleep, medication and a free note, saved per date and editable or deletable for any day.
+- **Bleeding** — «لا شيء» and «تبقي» alongside خفيف، متوسط and غزير, so a day with no bleeding or with only spotting is recorded properly.
+- **Fuller lists** — eighteen moods, twenty-three symptoms (the digestion card shares the same record, so a chip picked in either shows in both) and nine discharge types.
 - **Sensitive cards hidden by default** — sex drive and discharge start collapsed behind an «إظهار» control, and the choice is remembered for the session only.
-- **Weight and temperature charts** — a small line chart of the last saved values for each, opened from the card itself.
-- **Contraceptive pill, optional** — off by default. Switch it on in the settings and set the pack type (21 pills plus 7 break days, or 28 continuous), the start date of the current pack and a daily reminder time.
+- **Weight and temperature charts** — weight in kg and basal temperature in °C («كغ» and «م°»), each with a small line chart of the last saved values, opened from the card itself.
+- **Protection method** — a «وسيلة الحماية» row inside the hidden relation card, always available and with no switch to turn on: حبوب منع الحمل، واقي، لولب، حقن، أخرى، or «لا أستعمل حبوب», recorded for that day.
+- **Contraceptive pill pack, optional** — the pack card and its reminder are off by default. Switch them on in the settings and set the pack type (21 pills plus 7 break days, or 28 continuous), the start date of the current pack and a daily reminder time.
 - **Pill card** — when the section is on, the first card in the daily log shows the pack day or «نهار راحة», a progress bar for the pack, how many pills are left, how many days until the break, how many you marked «نسيتها» in this pack, two buttons («خديت الحبة» and «نسيتها», or «نهار راحة» on a break day, tap again to undo) and the last seven days as small circles: green taken, red missed, blue break, dashed unmarked.
 - **Pill markers in the calendar** — a small sky square under a day marked taken and an amber one under a day marked missed, next to the log dot and never on top of it.
 - **Calendar** — a month grid with the period days, the fertile window, the ovulation day and a badge on the days you logged, plus a line under it with the next fertile window and ovulation date.
@@ -98,7 +101,7 @@ There is no LICENSE file in this repo: the source is published to be read and un
 <details>
 <summary><b>Technical notes</b></summary>
 
-- Package `com.wardi.app`, version 1.3 (versionCode 4), minSdk 24 (Android 7.0), targetSdk 34, `supportsRtl="true"`.
+- Package `com.wardi.app`, version 1.4 (versionCode 5), minSdk 24 (Android 7.0), targetSdk 34, `supportsRtl="true"`.
 - The whole interface is one file: `app/src/main/assets/www/index.html` — the design system, the screens, the cycle engine and the storage. The Cairo font is embedded in it, which is why the APK is about 780 KB.
 - `app/src/main/java/com/wardi/app/MainActivity.kt` is a single WebView activity that serves that file and exposes one JavaScript bridge. `Reminders.kt` holds the scheduling side.
 - Reminder chain: on every save the page writes the cycle dates through the bridge; `MainActivity.Bridge` stores them in `SharedPreferences` (`wardi_reminders`) and asks `ReminderScheduler` to sync; `ReminderScheduler` keeps one `JobScheduler` job (id 4201, periodic, at most every 6 hours, `setPersisted(true)`) and cancels it when every toggle is off; `ReminderJobService` runs `ReminderEngine`, which decides which of the three reminders is due and posts at most one of each per day; `Notifier` posts on three separate channels (`wardi_period`, `wardi_ovulation`, `wardi_daily`) and opens the app on the right tab; `BootReceiver` re-registers the job on `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED`.

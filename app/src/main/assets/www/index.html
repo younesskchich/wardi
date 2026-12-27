@@ -416,6 +416,13 @@ textarea.notes::placeholder{color:#C4A9B2}
 .pill-hist .c.missed{background:#F9D6DE;border:1.5px solid #EFB3C5;color:#7A4155}
 .pill-hist .c.breakd{background:#EEF5FA;border:1.5px solid #B3D3EA;color:#2F4A5C}
 .pill-legend{font-size:10px;color:#B79AA5;margin-top:8px;line-height:1.6}
+.prot-block{margin-top:12px;padding-top:11px;border-top:1px solid #FBF1F3}
+.prot-label{font-size:11.5px;font-weight:700;color:#7A4155;margin-bottom:8px}
+.prot-label span{display:block;font-size:10.5px;font-weight:500;color:var(--mauve);margin-top:2px;line-height:1.6}
+.prot-note{font-size:11.5px;color:var(--mauve);line-height:1.7;margin-top:9px}
+.prot-note.warn{color:#A8495F;background:#FCEFF2;border-radius:10px;padding:7px 10px}
+.prot-fix{margin-top:8px;font-size:11.5px;font-weight:700;color:#B8516C;background:#FBE7EC;border-radius:999px;padding:7px 12px}
+
 .pill-setup{padding:2px 15px 12px}
 .ps-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #FBF1F3;flex-wrap:wrap}
 .ps-l{font-size:12.5px;color:#6B4C58;font-weight:600}
@@ -918,10 +925,11 @@ function headlineFor(ci){
 
 /* ===================== السجلات ===================== */
 /* ===================== تعريفات التتبع اليومي ===================== */
-var FLOWS = [ {k:"light", l:"خفيف"}, {k:"medium", l:"متوسط"}, {k:"heavy", l:"غزير"}, {k:"none", l:"متوقف"} ];
+var FLOWS = [ {k:"none", l:"لا شيء"}, {k:"spotting", l:"تبقي"}, {k:"light", l:"خفيف"}, {k:"medium", l:"متوسط"}, {k:"heavy", l:"غزير"} ];
 
 var MOODS = [
-  {k:"calm", l:"هادئة"}, {k:"happy", l:"سعيدة"}, {k:"energetic", l:"مليئة بالطاقة"}, {k:"frisky", l:"مرحة"},
+  {k:"calm", l:"هادئة"}, {k:"happy", l:"سعيدة"}, {k:"energetic", l:"نشيطة"}, {k:"loving", l:"محبة"},
+  {k:"sensitive", l:"حساسة"}, {k:"irritable", l:"عصبية"}, {k:"frisky", l:"مرحة"},
   {k:"moody", l:"تقلبات مزاجية"}, {k:"tense", l:"متوترة"}, {k:"sad", l:"حزينة"}, {k:"anxious", l:"قلقة"},
   {k:"depressed", l:"مكتئبة"}, {k:"guilty", l:"شعور بالذنب"}, {k:"obsessive", l:"أفكار وسواسية"},
   {k:"lowenergy", l:"طاقة منخفضة"}, {k:"apathetic", l:"لا مبالية"}, {k:"confused", l:"مرتبكة"},
@@ -931,7 +939,8 @@ var MOODS = [
 var SYMPTOMS = [
   {k:"allfine", l:"كل شيء بخير"}, {k:"cramps", l:"تقلصات"}, {k:"tenderbreasts", l:"ألم الثدي"},
   {k:"headache", l:"صداع"}, {k:"acne", l:"حب شباب"}, {k:"backpain", l:"ألم الظهر"},
-  {k:"fatigue", l:"إرهاق"}, {k:"cravings", l:"اشتهاء الطعام"}, {k:"insomnia", l:"أرق"},
+  {k:"fatigue", l:"تعب"}, {k:"cravings", l:"رغبة في الأكل"}, {k:"insomnia", l:"أرق"},
+  {k:"nausea", l:"غثيان"}, {k:"dizziness", l:"دوخة"}, {k:"constipation", l:"إمساك"}, {k:"diarrhea", l:"إسهال"},
   {k:"abdominalpain", l:"ألم أسفل البطن"}, {k:"itching", l:"حكة مهبلية"}, {k:"dryness", l:"جفاف مهبلي"},
   {k:"hotflashes", l:"هبّات ساخنة"}, {k:"nightsweats", l:"تعرّق ليلي"}, {k:"jointpain", l:"ألم المفاصل"},
   {k:"brainfog", l:"ضباب ذهني"}, {k:"dryskin", l:"جفاف الجلد"}, {k:"dryeyes", l:"جفاف العين"},
@@ -980,6 +989,9 @@ var PREG_TEST = [
 
 var OC_OPTS = [ {k:"ontime", l:"أخذتها في وقتها"}, {k:"yesterday", l:"حبة الأمس"} ];
 
+var PROTECTION = [ {k:"pill", l:"حبوب منع الحمل"}, {k:"condom", l:"واقي"}, {k:"iud", l:"لولب"},
+                   {k:"injection", l:"حقن"}, {k:"other", l:"أخرى"}, {k:"none", l:"لا أستعمل حبوب"} ];
+
 /* كل مجموعة: نوع العرض، المفتاح في السجل، واللون */
 var LOG_GROUPS = [
   { id:"flow",      title:"النزيف",              hint:"شدة النزيف اليوم",            icon:"ic-drop",   tint:"blush",    type:"single", key:"flow",       items:FLOWS },
@@ -990,13 +1002,13 @@ var LOG_GROUPS = [
   { id:"pills",     title:"حبوب أخرى",           hint:"سجّلي أي حبة تتناولينها",     icon:"ic-log",    tint:"sky",      type:"pills",  key:"pills",      link:"reminders" },
   { id:"water",     title:"الماء",               hint:"",                            icon:"ic-drop",   tint:"sky",      type:"water",  key:"water" },
   { id:"weight",    title:"الوزن",               hint:"",                            icon:"ic-chart",  tint:"lav",      type:"value",  key:"weight",     unit:"كغ", min:30, max:250, step:"0.1" },
-  { id:"temp",      title:"حرارة الجسم الأساسية", hint:"تُقاس صباحاً قبل النهوض",    icon:"ic-chart",  tint:"lav",      type:"value",  key:"temp",       unit:"°C", min:34, max:42,  step:"0.05" },
+  { id:"temp",      title:"حرارة الجسم الأساسية", hint:"تُقاس صباحاً قبل النهوض",    icon:"ic-chart",  tint:"lav",      type:"value",  key:"temp",       unit:"م°", min:34, max:42,  step:"0.05" },
   { id:"note",      title:"ملاحظات",             hint:"أي أعراض إضافية، أو كيف كان شعورك اليوم", icon:"ic-note", tint:"cream", type:"note", key:"note" },
   { id:"sex",       title:"الجنس والرغبة",       hint:"",                            icon:"ic-heart",  tint:"blush",    type:"multi",  key:"sex",        items:SEX, sensitive:true },
   { id:"mood",      title:"المزاج",              hint:"",                            icon:"ic-face",   tint:"peach",    type:"multi",  key:"moods",      items:MOODS },
   { id:"symptoms",  title:"الأعراض",             hint:"",                            icon:"ic-cramp",  tint:"lav",      type:"multi",  key:"symptoms",   items:SYMPTOMS, exclusive:"allfine" },
   { id:"discharge", title:"الإفرازات المهبلية",  hint:"",                            icon:"ic-drop",   tint:"rose",     type:"single", key:"discharge",  items:DISCHARGE, sensitive:true },
-  { id:"digestion", title:"الهضم والإخراج",      hint:"",                            icon:"ic-info",   tint:"peach",    type:"multi",  key:"digestion",  items:DIGESTION },
+  { id:"digestion", title:"الهضم والإخراج",      hint:"",                            icon:"ic-info",   tint:"peach",    type:"multi",  key:"symptoms",   items:DIGESTION, mirror:true },
   { id:"pregtest",  title:"اختبار الحمل",        hint:"",                            icon:"ic-shield", tint:"peach",    type:"single", key:"pregTest",   items:PREG_TEST },
   { id:"sleep",     title:"ساعات النوم",         hint:"",                            icon:"ic-moon",   tint:"lav",      type:"sleep",  key:"sleep" }
 ];
@@ -1024,7 +1036,7 @@ function blankLog(){
   return {
     flow:null, moods:[], symptoms:[], water:0, sleep:0, note:"",
     ovTest:null, other:[], activity:[], oc:null, pills:[],
-    weight:null, temp:null, sex:[], discharge:null, digestion:[], pregTest:null
+    weight:null, temp:null, sex:[], protection:null, discharge:null, digestion:[], pregTest:null
   };
 }
 function getLog(dISO){ var l = S.logs[dISO]; return l ? l : null; }
@@ -1043,6 +1055,7 @@ function ensureLog(dISO){
   if(typeof l.water!=="number") l.water = 0;
   if(typeof l.sleep!=="number") l.sleep = 0;
   if(typeof l.note!=="string") l.note = "";
+  if(!("protection" in l)) l.protection = null;
   return l;
 }
 function logHasContent(l){
@@ -1502,6 +1515,56 @@ function cardHead(g, extra){
   return h;
 }
 
+function protectionBlock(dISO){
+  var block = el("div","prot-block");
+  var lbl = el("div","prot-label","وسيلة الحماية");
+  lbl.innerHTML = "وسيلة الحماية<span>اختاري ما تستعملينه، أو «لا أستعمل حبوب» إذا لم تكوني تستعملين شيئاً</span>";
+  block.appendChild(lbl);
+  var wrap = el("div","chipwrap");
+  PROTECTION.forEach(function(it){
+    var on = DRAFT.protection === it.k;
+    wrap.appendChild(chipEl(it.l, on, "blush", function(){
+      DRAFT.protection = on ? null : it.k;
+      drawLog();
+    }));
+  });
+  block.appendChild(wrap);
+
+  if(DRAFT.protection === "pill"){
+    var note = el("div","prot-note");
+    if(!pillActive()){
+      note.textContent = "سجّلنا الوسيلة لهذا اليوم. لتتبعي الشريط والتذكير، شغّلي قسم «حبوب منع الحمل» من «حسابي» — اختياري.";
+      block.appendChild(note);
+    } else {
+      var info = pillInfo(dISO);
+      if(!info){
+        note.textContent = "قسم الحبوب مفعّل، وبداية الشريط بعد هذا اليوم.";
+        block.appendChild(note);
+      } else if(info.isBreak){
+        note.textContent = "هذا اليوم نهار راحة في شريط الحبوب (الشريط " + ar(info.packNo) + ").";
+        block.appendChild(note);
+      } else {
+        var mk = pillMark(dISO);
+        if(mk === "taken"){
+          note.textContent = "حبة هذا اليوم مسجّلة في بطاقة الحبوب.";
+          block.appendChild(note);
+        } else if(mk === "missed"){
+          note.className = "prot-note warn";
+          note.textContent = "سجّلتِ في بطاقة الحبوب أنكِ نسيتِ حبة هذا اليوم — الحماية قد تكون أقل.";
+          block.appendChild(note);
+        } else {
+          note.textContent = "بطاقة الحبوب ما زالت غير مسجّلة لهذا اليوم.";
+          block.appendChild(note);
+          var fix = el("button","prot-fix","سجّلي الحبة الآن");
+          fix.addEventListener("click", function(){ pillSetMark(dISO,"taken"); drawLog(); });
+          block.appendChild(fix);
+        }
+      }
+    }
+  }
+  return block;
+}
+
 var PILL_DOW = ["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
 
 function pillBtn(label, on, tint, fn){
@@ -1652,6 +1715,10 @@ function drawLog(){
         wrap.appendChild(b);
       });
       card.appendChild(wrap);
+      if(g.id === "sex"){
+        var pb = protectionBlock(dISO);
+        if(pb) card.appendChild(pb);
+      }
       if(g.link === "reminders"){
         card.appendChild(linkRow("إعداد تذكير", "ic-bell"));
       }
@@ -1685,7 +1752,7 @@ function drawLog(){
         var v = parseFloat(inp.value);
         DRAFT[g.key] = isNaN(v) ? null : v;
       });
-      var unit = el("span","value-unit", g.unit); unit.setAttribute("dir","ltr");
+      var unit = el("span","value-unit", g.unit);
       row2.appendChild(inp); row2.appendChild(unit);
       card.appendChild(row2);
       var chartBtn = el("button","link-row", '<span>عرض المخطط</span>' + icon("ic-chev-l"));
@@ -1833,7 +1900,7 @@ function openChart(kind){
         '<path d="'+area+'" fill="url(#cg)"/>' +
         '<path d="'+line+'" fill="none" stroke="#D9627E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
         dots + '</svg></div>' +
-      '<div class="chart-legend"><span>الأدنى <span dir="ltr">' + ar(round2(min)) + ' ' + g.unit + '</span></span><span>الأعلى <span dir="ltr">' + ar(round2(max)) + ' ' + g.unit + '</span></span></div>' +
+      '<div class="chart-legend"><span>الأدنى ' + ar(round2(min)) + ' ' + g.unit + '</span><span>الأعلى ' + ar(round2(max)) + ' ' + g.unit + '</span></div>' +
       '<div class="chart-note">عدد القراءات: ' + ar(data.length) + '</div>';
   }
   $("#chartSheet").classList.add("on");
@@ -2070,7 +2137,7 @@ function renderProfile(){
   h += '</div></div>';
 
   h += '<div class="list"><div class="lh">عن التطبيق</div>' +
-    row("ic-info","وردي — الإصدار 1.3","تطبيق تتبع الدورة والعناية النسائية","", "") +
+    row("ic-info","وردي — الإصدار 1.4","تطبيق تتبع الدورة والعناية النسائية","", "") +
     row("ic-shield","يعمل بلا إنترنت","كل البيانات محلية على الجهاز","", "") +
     '</div>';
 
