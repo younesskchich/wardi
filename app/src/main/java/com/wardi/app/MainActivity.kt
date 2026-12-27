@@ -168,6 +168,11 @@ class MainActivity : Activity() {
                 if (o.has("ovOn")) e.putBoolean(ReminderStore.KEY_OV_ON, o.optBoolean("ovOn", false))
                 if (o.has("dailyOn")) e.putBoolean(ReminderStore.KEY_DAILY_ON, o.optBoolean("dailyOn", false))
                 if (o.has("lastLoggedISO")) e.putString(ReminderStore.KEY_LAST_LOGGED, o.optString("lastLoggedISO", ""))
+                if (o.has("pillOn")) e.putBoolean(ReminderStore.KEY_PILL_ON, o.optBoolean("pillOn", false))
+                if (o.has("pillPack")) e.putString(ReminderStore.KEY_PILL_PACK, o.optString("pillPack", "21/7"))
+                if (o.has("pillStart")) e.putString(ReminderStore.KEY_PILL_START, o.optString("pillStart", ""))
+                if (o.has("pillTime")) e.putString(ReminderStore.KEY_PILL_TIME, o.optString("pillTime", "21:00"))
+                if (o.has("pillMarkedISO")) e.putString(ReminderStore.KEY_PILL_MARKED, o.optString("pillMarkedISO", ""))
                 e.apply()
                 ReminderScheduler.sync(applicationContext)
                 "ok"

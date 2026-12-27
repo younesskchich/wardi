@@ -1,12 +1,12 @@
-# Building Wardi 1.2
+# Building Wardi 1.3
 
-- Package `com.wardi.app`, version `1.2` (`versionCode 3`), minSdk 24, targetSdk 34
+- Package `com.wardi.app`, version `1.3` (`versionCode 4`), minSdk 24, targetSdk 34
 - Requirements: JDK 17, Android SDK Platform 34 and Build-Tools 34.0.0, Gradle 8.7, Android Gradle Plugin 8.5.2
 - There are no third-party dependencies: the activity uses only the Android framework
 
 ## With Android Studio / Gradle
 
-1. Open the `Wardi-1.2` folder in Android Studio, point the Gradle JDK at 17, and let it set the SDK path. From a terminal set `ANDROID_HOME`, or create `local.properties` with `sdk.dir=...`.
+1. Open the `Wardi-1.3` folder in Android Studio, point the Gradle JDK at 17, and let it set the SDK path. From a terminal set `ANDROID_HOME`, or create `local.properties` with `sdk.dir=...`.
 2. `./gradlew :app:assembleDebug` for a debug build, `./gradlew :app:assembleRelease` for a release build.
 3. To sign a release build, create `keystore.properties` next to `settings.gradle`:
 
@@ -29,8 +29,8 @@ AJ=$ANDROID_HOME/platforms/android-34/android.jar
 
 # 1. resources (add package="com.wardi.app" to the manifest first: AGP injects it, aapt2 needs it)
 $BT/aapt2 compile --dir app/src/main/res -o out/res.zip
-$BT/aapt2 link -o out/base.apk -I $AJ --manifest out/AndroidManifest.xml -R out/res.zip \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code 3 --version-name 1.2
+$BT/aapt2 link --auto-add-overlay -o out/base.apk -I $AJ --manifest out/AndroidManifest.xml -R out/res.zip \
+  --min-sdk-version 24 --target-sdk-version 34 --version-code 4 --version-name 1.3
 
 # 2. Kotlin -> classes -> dex
 kotlinc -jvm-target 1.8 -classpath $AJ -d out/classes app/src/main/java/com/wardi/app/MainActivity.kt
@@ -47,8 +47,8 @@ mkdir -p stage/assets/www && cp app/src/main/assets/www/index.html stage/assets/
 # 4. align and sign
 $BT/zipalign -f -p 4 stage/app.apk out/app-aligned.apk
 $BT/apksigner sign --ks wardi-release.jks --ks-key-alias wardi \
-  --out Wardi-1.2.apk out/app-aligned.apk
-$BT/apksigner verify --print-certs Wardi-1.2.apk
+  --out Wardi-1.3.apk out/app-aligned.apk
+$BT/apksigner verify --print-certs Wardi-1.3.apk
 ```
 
 `classes.dex` must sit at the APK root, not in a subfolder, or Android will install the app and then fail to find the activity.
@@ -72,11 +72,12 @@ Everything you see is in `app/src/main/assets/www/index.html`: the palette and l
 ```
 assets/www/index.html      computes the dates, and on every save calls WardiNative.sync(json)
 MainActivity.Bridge        writes {lastStart, cycleLength, periodDuration, periodOn, ovOn, dailyOn, lastLoggedISO}
+                           plus the pill fields (pillOn, pillPack, pillStart, pillTime, pillMarkedISO)
                            to SharedPreferences "wardi_reminders", then asks ReminderScheduler to sync
 ReminderScheduler          one JobScheduler job, id 4201, periodic 6h, persisted; cancelled when every toggle is off
-ReminderJobService         runs ReminderEngine: decides period / ovulation / daily, posts one notification per kind per day
+ReminderJobService         runs ReminderEngine: decides period / ovulation / daily / pill, posts one notification per kind per day
 BootReceiver               BOOT_COMPLETED + MY_PACKAGE_REPLACED -> ReminderScheduler.sync
-Notifier                   three channels (wardi_period, wardi_ovulation, wardi_daily), PendingIntent back into the app
+Notifier                   four channels (wardi_period, wardi_ovulation, wardi_daily, wardi_pill), PendingIntent back into the app
                            with EXTRA_ROUTE = "home" | "log"
 ```
 
@@ -87,4 +88,5 @@ The permission is requested only from `Bridge.requestPermission()`, which the pa
 - The job is periodic, not exact. Android may run it late or batch it with other work, so **a reminder can arrive a few hours after the intended moment**. Nothing here promises a minute-accurate alarm, and `SCHEDULE_EXACT_ALARM` was deliberately not used: a wellness reminder does not qualify for the exact-alarm exemption on Android 13+.
 - On Xiaomi (MIUI), Huawei and Oppo, background jobs are killed unless the user allows autostart or removes the battery restriction for the app. The app says so in «حسابي».
 - If the user never opens the app after installing, the page has never written any dates, so nothing is scheduled. The job only knows what the page last told it.
+- The pill reminder uses the same periodic job, so it can arrive hours after the chosen time. It is not an alarm clock, and no exact-alarm permission is requested.
 - Declining the notification permission leaves every toggle off; the page shows a line pointing to the system settings.

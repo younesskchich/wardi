@@ -201,6 +201,9 @@ h1,h2,h3,h4,p{margin:0}
 .cal-day.ovu{background:#FDEFF0;color:#7A4155;box-shadow:inset 0 0 0 1.5px #F7CFD4}
 .cal-day.today{box-shadow:inset 0 0 0 2px #D9627E}
 .cal-day.logged .mk{background:#9A7FB8}
+.cal-day .pk{position:absolute;bottom:4px;left:6px;width:5px;height:5px;border-radius:2px;background:transparent}
+.cal-day.pill-taken .pk{background:#7FB6DE}
+.cal-day.pill-missed .pk{background:#D9A24A}
 .cal-day.out{color:#D8C6CC}
 .legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 2px 0;font-size:10.5px;color:var(--mauve)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-inline-end:5px;vertical-align:-1px}
@@ -208,6 +211,8 @@ h1,h2,h3,h4,p{margin:0}
 .legend .lf{background:#F4ECFB;box-shadow:inset 0 0 0 1.5px #E2D6F0}
 .legend .lo{background:#FDEFF0;box-shadow:inset 0 0 0 1.5px #F7CFD4}
 .legend .ll{background:#9A7FB8;border-radius:50%;width:7px;height:7px}
+.legend .lpt{background:#7FB6DE;border-radius:2px;width:7px;height:7px}
+.legend .lpm{background:#D9A24A;border-radius:2px;width:7px;height:7px}
 
 /* ===== التتبع اليومي ===== */
 .date-bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:var(--r-md);
@@ -395,6 +400,28 @@ textarea.notes::placeholder{color:#C4A9B2}
 .value-unit{font-size:12px;color:var(--mauve);font-weight:600}
 .link-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 0 2px;font-size:12.5px;font-weight:600;color:#B8516C;border-top:1px solid #FBF1F3;margin-top:10px}
 .link-row svg{width:14px;height:14px;color:#CBB2BB}
+.pill-status{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:8px}
+.pill-status b{font-size:15px;color:var(--plum)}
+.pill-status span{font-size:11.5px;color:var(--mauve)}
+.pill-prog{margin-top:12px}
+.pill-prog .pp-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mauve);font-weight:600}
+.pill-facts{font-size:11.5px;color:var(--mauve);margin-top:9px;line-height:1.7}
+.pill-missed{font-size:11.5px;color:#A8495F;background:#FCEFF2;border-radius:10px;padding:6px 10px;margin-top:8px;display:inline-block}
+.pill-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pill-btn{flex:1;justify-content:center;padding:10px 12px;font-size:12.5px;min-width:0}
+.pill-hist{display:flex;gap:5px;margin-top:14px}
+.pill-hist .d{flex:1;text-align:center;font-size:9.5px;color:var(--mauve);min-width:0}
+.pill-hist .c{display:flex;align-items:center;justify-content:center;height:26px;border-radius:50%;border:1.5px dashed #E7D5DB;font-size:10px;font-weight:700;color:#B79AA5;margin-top:3px}
+.pill-hist .c.taken{background:#CFE6CC;border:1.5px solid #B4D6B0;color:#33502F}
+.pill-hist .c.missed{background:#F9D6DE;border:1.5px solid #EFB3C5;color:#7A4155}
+.pill-hist .c.breakd{background:#EEF5FA;border:1.5px solid #B3D3EA;color:#2F4A5C}
+.pill-legend{font-size:10px;color:#B79AA5;margin-top:8px;line-height:1.6}
+.pill-setup{padding:2px 15px 12px}
+.ps-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #FBF1F3;flex-wrap:wrap}
+.ps-l{font-size:12.5px;color:#6B4C58;font-weight:600}
+.ps-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ps-pack{padding:7px 11px;font-size:11.5px}
+.ps-input{border:1px solid #F2DDE3;border-radius:10px;padding:7px 10px;font-size:12.5px;font-family:inherit;color:var(--plum);background:#FFF9FA;direction:ltr;text-align:center;max-width:150px}
 .pill-chip{display:inline-flex;align-items:center;gap:6px}
 .pill-x{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.7);font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;color:#7A4155}
 .add-pill{display:inline-flex;align-items:center;gap:6px;font-weight:700}
@@ -643,6 +670,8 @@ textarea.notes::placeholder{color:#C4A9B2}
       <span><i class="lf"></i>نافذة الخصوبة</span>
       <span><i class="lo"></i>يوم التبويض</span>
       <span><i class="ll"></i>سجل محفوظ</span>
+      <span><i class="lpt"></i>حبة مأخوذة</span>
+      <span><i class="lpm"></i>حبة فائتة</span>
     </div>
   </div>
   <div id="calHint"></div>
@@ -792,6 +821,7 @@ var DEFAULTS = {
   cycleLength:28, periodDuration:5, lastStart:null,
   pin:null, pinOn:false,
   reminders:{ period:true, ovulation:true, daily:false },
+  pill:{ on:false, pack:"21/7", start:null, time:"21:00", remind:false, log:{} },
   logs:{}, created:null
 };
 var S = null;
@@ -807,6 +837,9 @@ function loadState(){
       for(var k in p){ if(Object.prototype.hasOwnProperty.call(p,k)) st[k]=p[k]; }
       if(!st.reminders || typeof st.reminders!=="object") st.reminders = clone(DEFAULTS.reminders);
       if(!st.logs || typeof st.logs!=="object") st.logs = {};
+      if(!st.pill || typeof st.pill!=="object") st.pill = clone(DEFAULTS.pill);
+      else { var pd = clone(DEFAULTS.pill); for(var pk in pd){ if(!(pk in st.pill)) st.pill[pk]=pd[pk]; } }
+      if(!st.pill.log || typeof st.pill.log!=="object") st.pill.log = {};
     }catch(e){ st = clone(DEFAULTS); }
   }
   if(!st.created) st.created = new Date().toISOString();
@@ -1027,6 +1060,47 @@ function chipLabel(k){
   var lists = allChipLists();
   for(var i=0;i<lists.length;i++){ var l = labelOf(lists[i], k); if(l!==k) return l; }
   return k;
+}
+
+/* ===================== حبوب منع الحمل ===================== */
+var PILL_PACKS = [ {k:"21/7", l:"21 حبة + 7 راحة"}, {k:"28", l:"28 حبة متواصلة"} ];
+var PILL_MARKS = { taken:"خديت الحبة", missed:"نسيتها", break:"نهار راحة" };
+
+function pillOn(){ return !!(S.pill && S.pill.on); }
+function pillActive(){ return !!(S.pill && S.pill.on && S.pill.start); }
+function pillActiveLen(){ return (S.pill && S.pill.pack === "28") ? 28 : 21; }
+
+function pillInfo(dISO){
+  if(!pillActive()) return null;
+  var start = parseISO(S.pill.start), d = parseISO(dISO);
+  if(!start || !d) return null;
+  var n = diffDays(start, d);
+  if(n < 0) return null;
+  var len = 28, act = pillActiveLen();
+  var idx = n % len, dayNo = idx + 1, packNo = Math.floor(n / len) + 1;
+  var isBreak = idx >= act;
+  return { dayNo:dayNo, packNo:packNo, isBreak:isBreak, activeLen:act, packLen:len,
+           daysToBreak: act - dayNo + 1, daysToNext: len - dayNo + 1,
+           packStart: isoOf(addDays(start, (packNo-1)*len)) };
+}
+function pillMark(dISO){ return (S.pill && S.pill.log && S.pill.log[dISO]) || null; }
+function pillSetMark(dISO, mark){
+  if(!S.pill.log) S.pill.log = {};
+  if(S.pill.log[dISO] === mark) delete S.pill.log[dISO];
+  else S.pill.log[dISO] = mark;
+  saveState();
+}
+function pillCount(packStartISO, kind){
+  var st = parseISO(packStartISO);
+  if(!st) return 0;
+  var n = 0, act = pillActiveLen();
+  for(var i=0;i<act;i++){ if(pillMark(isoOf(addDays(st, i))) === kind) n++; }
+  return n;
+}
+function pillDueToday(){
+  var t = todayISO(), i = pillInfo(t);
+  if(!i || i.isBreak) return "";
+  return pillMark(t) ? "" : t;
 }
 
 /* ===================== النصائح ===================== */
@@ -1360,9 +1434,12 @@ function renderCalendar(){
       }
       if(dISO === todayISO()) cls += " today";
       if(logHasContent(getLog(dISO))) cls += " logged";
+      var pi = pillInfo(dISO), pm = pillMark(dISO);
+      if(pi && pm === "taken") cls += " pill-taken";
+      else if(pi && pm === "missed") cls += " pill-missed";
       var cell = el("button", cls);
-      cell.setAttribute("aria-label", fmtLong(dt));
-      cell.innerHTML = '<span>' + ar(dt.getDate()) + '</span><span class="mk"></span>';
+      cell.setAttribute("aria-label", fmtLong(dt) + (pi && pm ? " · " + PILL_MARKS[pm] : ""));
+      cell.innerHTML = '<span>' + ar(dt.getDate()) + '</span><span class="mk"></span>' + (pi ? '<span class="pk"></span>' : '');
       cell.addEventListener("click", function(dd){ return function(){ renderLog(isoOf(dd)); goTab("log"); }; }(dt));
       row.appendChild(cell);
     }
@@ -1425,6 +1502,92 @@ function cardHead(g, extra){
   return h;
 }
 
+var PILL_DOW = ["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+
+function pillBtn(label, on, tint, fn){
+  var t = TINTS[tint] || TINTS.sky;
+  var b = el("button","opt pill-btn" + (on ? " on" : ""));
+  b.style.setProperty("--weak", t.weak); b.style.setProperty("--strong", t.strong);
+  b.style.setProperty("--line", t.line); b.style.setProperty("--ink", t.ink);
+  b.textContent = label;
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.addEventListener("click", fn);
+  return b;
+}
+
+function pillCard(dISO){
+  var info = pillInfo(dISO);
+  var mark = pillMark(dISO);
+  var card = el("div","log-card pill-card");
+  var head = cardHead({ title:"حبوب منع الحمل", icon:"ic-bell", tint:"sky",
+    hint: info ? ("الشريط " + ar(info.packNo) + " · " + (info.isBreak ? "أيام راحة" : "أيام الحبوب")) : "لم يبدأ بعد" });
+  card.appendChild(head);
+
+  if(!info){
+    card.appendChild(el("div","hidden-note","الحبة تبدأ من " + fmtShort(parseISO(S.pill.start)) + ". عدّلي البداية من «حسابي»."));
+    return card;
+  }
+
+  var taken = pillCount(info.packStart, "taken");
+  var missed = pillCount(info.packStart, "missed");
+
+  var status = el("div","pill-status");
+  if(info.isBreak){
+    status.innerHTML = '<b>نهار راحة</b><span>باقي ' + ar(info.daysToNext) + ' أيام ثم شريط جديد</span>';
+  } else {
+    status.innerHTML = '<b>اليوم ' + ar(info.dayNo) + ' من ' + ar(info.activeLen) + '</b><span>' +
+      (mark === "taken" ? "خذتِ حبة اليوم" :
+       mark === "missed" ? "سجّلتِ أنكِ نسيتِ حبة اليوم" :
+       "حبة فعّالة — خديها في وقتها") + '</span>';
+  }
+  card.appendChild(status);
+
+  var prog = el("div","pill-prog");
+  var pct = Math.round(taken / info.activeLen * 100);
+  prog.innerHTML = '<div class="pp-top"><span>حبوب هذا الشريط</span><span>' + ar(taken) + ' من ' + ar(info.activeLen) + '</span></div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+  card.appendChild(prog);
+
+  if(!info.isBreak){
+    var left = Math.max(0, info.activeLen - info.dayNo + 1);
+    var breakDay = addDays(parseISO(info.packStart), info.activeLen);
+    var facts = el("div","pill-facts");
+    facts.textContent = "باقي " + ar(left) + " حبة · نهار الراحة " +
+      (left === 1 ? "يبدأ غداً" : "يبدأ " + fmtShort(breakDay));
+    card.appendChild(facts);
+  }
+
+  if(missed > 0){
+    card.appendChild(el("div","pill-missed","أيام فائتة في هذا الشريط: " + ar(missed)));
+  }
+
+  var actions = el("div","pill-actions");
+  if(info.isBreak){
+    actions.appendChild(pillBtn("نهار راحة", mark === "break", "sky", function(){ pillSetMark(dISO,"break"); drawLog(); }));
+  } else {
+    actions.appendChild(pillBtn("خديت الحبة", mark === "taken", "sage", function(){ pillSetMark(dISO,"taken"); drawLog(); }));
+    actions.appendChild(pillBtn("نسيتها", mark === "missed", "rose", function(){ pillSetMark(dISO,"missed"); drawLog(); }));
+  }
+  card.appendChild(actions);
+
+  var hist = el("div","pill-hist");
+  var today = parseISO(todayISO());
+  for(var k=6;k>=0;k--){
+    var dd = addDays(today, -k);
+    var di = isoOf(dd), pi = pillInfo(di), pm = pillMark(di);
+    var cls = "c";
+    if(pm === "taken") cls += " taken";
+    else if(pm === "missed") cls += " missed";
+    else if(pm === "break" || (pi && pi.isBreak)) cls += " breakd";
+    var col = el("div","d");
+    col.innerHTML = PILL_DOW[dd.getDay()] + '<span class="' + cls + '">' + ar(dd.getDate()) + '</span>';
+    hist.appendChild(col);
+  }
+  card.appendChild(hist);
+  card.appendChild(el("div","pill-legend","أخضر: خدتيها · أحمر: نسيتيها · أزرق: نهار راحة"));
+  return card;
+}
+
 function drawLog(){
   var dISO = currentLogDate;
   var dt = parseISO(dISO);
@@ -1435,7 +1598,10 @@ function drawLog(){
   var body = $("#logBody");
   body.innerHTML = "";
 
+  if(pillActive()) body.appendChild(pillCard(dISO));
+
   LOG_GROUPS.forEach(function(g){
+    if(g.id === "oc" && pillActive()) return;
     var t = TINTS[g.tint] || TINTS.blush;
     var card = el("div","log-card");
 
@@ -1801,7 +1967,12 @@ function syncReminders(){
     periodOn: !!S.reminders.period,
     ovOn: !!S.reminders.ovulation,
     dailyOn: !!S.reminders.daily,
-    lastLoggedISO: logged
+    lastLoggedISO: logged,
+    pillOn: !!(S.pill && S.pill.on && S.pill.remind),
+    pillPack: (S.pill && S.pill.pack) || "",
+    pillStart: (S.pill && S.pill.start) || "",
+    pillTime: (S.pill && S.pill.time) || "",
+    pillMarkedISO: pillMark(todayISO()) ? todayISO() : ""
   };
   try { b.sync(JSON.stringify(payload)); } catch(e){}
 }
@@ -1835,6 +2006,26 @@ function renderProfile(){
     row("ic-log","طول الدورة", "من 21 إلى 40 يوماً", ar(S.cycleLength) + " يوم", "editCycle") +
     row("ic-drop","مدة الحيض", "من 2 إلى 10 أيام", ar(S.periodDuration) + " أيام", "editCycle") +
     '</div>';
+
+  h += '<div class="list"><div class="lh">حبوب منع الحمل</div>' +
+    toggleRow("ic-bell","أتناول حبوب منع الحمل","تتبع الشريط وحبة كل يوم","pillOn", pillOn());
+  if(S.pill.on){
+    h += '<div class="pill-setup">' +
+      '<div class="ps-row"><span class="ps-l">نوع الشريط</span><div class="ps-chips">' +
+        '<button class="opt ps-pack' + (S.pill.pack !== "28" ? " on" : "") + '" data-pack="21/7">21 + 7 راحة</button>' +
+        '<button class="opt ps-pack' + (S.pill.pack === "28" ? " on" : "") + '" data-pack="28">28 متواصلة</button>' +
+      '</div></div>' +
+      '<div class="ps-row"><span class="ps-l">بداية الشريط الحالي</span>' +
+        '<input type="date" class="ps-input" id="pillStart" value="' + (S.pill.start || todayISO()) + '"></div>' +
+      '<div class="ps-row"><span class="ps-l">وقت التذكير</span>' +
+        '<input type="time" class="ps-input" id="pillTime" value="' + (S.pill.time || "21:00") + '"></div>' +
+      '</div>' +
+      toggleRow("ic-bell","تذكير الحبة","كل يوم في الوقت المحدد","pillRemind", !!S.pill.remind);
+  }
+  h += '</div>';
+  if(S.pill.on){
+    h += '<div class="banner" style="margin-top:8px">' + icon("ic-info") + '<div>تذكير الحبة قد يصل <b>متأخراً بضع ساعات</b>، لأن أندرويد يؤجل مهام الخلفية ولا يسمح بمنبه دقيق بلا إذن إضافي. إذا نسيتِ حبة، سجّليها بـ«نسيتها» لتبقى ظاهرة في السجل.</div></div>';
+  }
 
   h += '<div class="list"><div class="lh">التذكيرات</div>' +
     toggleRow("ic-bell","تذكير قبل الدورة", "يومان قبل الموعد المتوقع", "remPeriod", S.reminders.period) +
@@ -1879,7 +2070,7 @@ function renderProfile(){
   h += '</div></div>';
 
   h += '<div class="list"><div class="lh">عن التطبيق</div>' +
-    row("ic-info","وردي — الإصدار 1.2","تطبيق تتبع الدورة والعناية النسائية","", "") +
+    row("ic-info","وردي — الإصدار 1.3","تطبيق تتبع الدورة والعناية النسائية","", "") +
     row("ic-shield","يعمل بلا إنترنت","كل البيانات محلية على الجهاز","", "") +
     '</div>';
 
@@ -1917,6 +2108,27 @@ function wireProfile(){
   $$("#profileBody [data-sw]").forEach(function(sw){
     sw.addEventListener("click", function(){
       var k = sw.getAttribute("data-sw");
+      if(k==="pillOn"){
+        if(S.pill.on){
+          S.pill.on = false; S.pill.remind = false;
+          saveState(); renderProfile(); toast("تم إيقاف قسم الحبوب");
+        } else {
+          S.pill.on = true;
+          if(!S.pill.start) S.pill.start = todayISO();
+          saveState(); renderProfile(); toast("تم تشغيل قسم الحبوب");
+        }
+        return;
+      }
+      if(k==="pillRemind"){
+        if(S.pill.remind){
+          S.pill.remind = false; saveState(); renderProfile(); toast("تم إيقاف تذكير الحبة"); return;
+        }
+        requestNotifPermission(function(granted){
+          if(granted){ S.pill.remind = true; saveState(); renderProfile(); toast("تم تشغيل تذكير الحبة"); }
+          else { saveState(); renderProfile(); toast("التذكيرات تحتاج إذن الإشعارات"); }
+        });
+        return;
+      }
       if(k==="pinToggle"){
         if(S.pinOn){
           S.pinOn = false; saveState(); renderProfile(); toast("تم إيقاف قفل التطبيق");
@@ -1944,6 +2156,20 @@ function wireProfile(){
         }
       });
     });
+  });
+  $$("#profileBody .ps-pack").forEach(function(b){
+    b.addEventListener("click", function(){
+      S.pill.pack = b.getAttribute("data-pack");
+      saveState(); renderProfile(); toast("تم تغيير نوع الشريط");
+    });
+  });
+  var pst = $("#pillStart");
+  if(pst) pst.addEventListener("change", function(){
+    if(pst.value){ S.pill.start = pst.value; saveState(); renderProfile(); }
+  });
+  var ptm = $("#pillTime");
+  if(ptm) ptm.addEventListener("change", function(){
+    if(ptm.value){ S.pill.time = ptm.value; saveState(); renderProfile(); }
   });
   var rb = $("#resetBtn");
   if(rb) rb.addEventListener("click", function(){
